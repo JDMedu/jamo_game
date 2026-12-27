@@ -67,12 +67,12 @@ button{font-family:var(--f)}
 .cells{display:flex;gap:.5cqw}
 .cell{width:8cqw;height:8cqw;padding:0;font:800 4.5cqw var(--f);color:var(--ink);border:.3cqw solid #7fa3c7;border-radius:.4cqw;cursor:pointer;
   background:linear-gradient(#b9d0e6,#b9d0e6) center/100% .15cqw no-repeat,linear-gradient(#b9d0e6,#b9d0e6) center/.15cqw 100% no-repeat,#fffdf6}
-.cell{position:relative}.cell.half{color:#b0562a}
+.cell{position:relative}.cell.half{color:#b0562a}.cell.cur{box-shadow:0 0 0 .5cqw var(--pencil),0 0 0 .8cqw var(--ink)}#backBtn{font-size:1.8cqw;padding:.4cqw 1.2cqw;margin-left:1cqw;vertical-align:middle}
 .q{position:absolute;width:50%;height:50%;display:flex;align-items:center;justify-content:center;font:800 3.4cqw var(--f);pointer-events:none}.qc{left:0;top:0}.qv{right:0;top:0}.qh{left:0;bottom:0}.qj{right:0;bottom:0}
 .res{min-height:2.6cqw;color:#6b5f55}.res.ok{color:#1d6b3a;font-weight:800}
 #tray{display:flex;flex-wrap:wrap;gap:.6cqw;align-content:flex-start;flex:1}
-.chip{min-width:6.8cqw;height:5.8cqw;padding:0 .8cqw;font:800 3.1cqw var(--f);color:#fff;background:var(--board);border:.35cqw solid var(--ink);border-radius:1cqw;box-shadow:0 .35cqw 0 var(--ink);cursor:grab;touch-action:none}
-.chip.vow{background:#b5402c}.chip.sel{outline:.6cqw solid #ffb400;outline-offset:.2cqw}.chip:disabled{opacity:.35;cursor:default}.chip small{font:400 1.7cqw var(--f)}
+.chip{min-width:5.5cqw;height:4.7cqw;padding:0 .5cqw;font:800 2.6cqw var(--f);color:#fff;background:var(--board);border:.35cqw solid var(--ink);border-radius:1cqw;box-shadow:0 .35cqw 0 var(--ink);cursor:pointer}
+.chip.vow{background:#b5402c}.chip.sel{outline:.6cqw solid #ffb400;outline-offset:.2cqw}.chip:disabled{opacity:.35;cursor:default}.chip small{font:400 1.4cqw var(--f)}#note .nl{flex:1.35}#tray{gap:.5cqw}
 .ghost{position:fixed;z-index:9;transform:translate(-50%,-50%);padding:6px 12px;font:800 24px var(--f);color:#fff;background:var(--board);border:2px solid var(--pencil);border-radius:8px;pointer-events:none}
 
 /* 슬롯머신: 그림 몸통 위에 릴 창과 레버를 얹는다 */
@@ -173,7 +173,7 @@ button.ucard{cursor:pointer}button.ucard.on{background:#e3f1e6}button.ucard.on::
   <section id="note" class="screen" hidden role="dialog" aria-label="깍두기공책">
     <div class="nl"><h2>깍두기공책 <small id="waveLbl"></small></h2><div id="rows"></div><p id="noteMsg" aria-live="polite"></p>
       <p>낱말은 무기(칼·활·낫·검·창…)로 끝나야 주문이 됩니다. 예: 칼, 불칼, 큰 불칼</p></div>
-    <div class="nr"><h3>가진 자모</h3><div id="tray"></div></div>
+    <div class="nr"><h3>가진 자모 <button class="btn sub" id="backBtn" type="button">← 지우기</button></h3><div id="tray"></div></div>
     <button class="btn sub prev" id="wipe" type="button">처음부터</button><button class="btn next" id="go" type="button">다음</button>
   </section>
   <section id="slot" class="screen" hidden role="dialog" aria-label="자모 슬롯">
@@ -448,7 +448,7 @@ function sfxDraw(){for(let i=sfx.length-1;i>=0;i--){const e=sfx[i];
     if(!ok(n))continue;const im=IMG[n];g.save();
     if(e.swing){g.translate(Math.round(h.x+12),FLOOR-24);g.rotate(-1.5+3.1*Math.min(1,p*1.25));g.drawImage(im,-4,-52,56,56)}
     else if(e.hold){g.translate(Math.round(h.x+22),FLOOR-28);g.rotate(Math.PI/4);g.drawImage(im,-20,-20,40,40)}
-    else{const x=e.x1+(e.x2-e.x1)*p,arc=Math.min(26,Math.abs(e.x2-e.x1)*0.12),y=FLOOR-28-arc*4*p*(1-p)+10*p,vy=-arc*4*(1-2*p)+10;g.translate(Math.round(x),Math.round(y));g.rotate(Math.atan2(vy,e.x2-e.x1)+Math.PI/4);g.drawImage(im,-18,-18,36,36)}
+    else{const x=e.x1+(e.x2-e.x1)*p,arc=Math.min(26,Math.abs(e.x2-e.x1)*0.12),y=(e.y0||FLOOR-28)-arc*4*p*(1-p)+10*p,vy=-arc*4*(1-2*p)+10;g.translate(Math.round(x),Math.round(y));g.rotate(Math.atan2(vy,e.x2-e.x1)+Math.PI/4);g.drawImage(im,-18,-18,36,36)}
     g.restore();continue}
   if(e.still||e.beam){const p=(now-e.t0)/e.dur;if(p<0)continue;if(p>=1){sfx.splice(i,1);continue}const n=e.still||e.beam;if(!ok(n))continue;const im=IMG[n];
     if(e.beam){const w=Math.abs(e.x2-e.x1);g.save();g.translate(e.x1,e.y);if(e.x2<e.x1)g.scale(-1,1);g.globalAlpha=1-p*0.5;g.drawImage(im,0,-2,w,4);g.restore();g.globalAlpha=1;continue}
@@ -519,13 +519,13 @@ function rowSpell(r){const cells=G.rows[r].filter(c=>!cellEmpty(c)),name=cells.f
 
 // ───────── 화면: 깍두기공책 ─────────
 const noteEl=$('note'),slotEl=$('slot'),SUP=['','²','³'];
-let sel=null,drag=null;
+
 function noteSay(t){$('noteMsg').textContent=t}
 function mk(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
 function renderNote(){const rows=$('rows'),tray=$('tray'),u=used();rows.textContent='';tray.textContent='';
   $('waveLbl').textContent='웨이브 '+G.wave+' · 적 본진 ‘'+BOSSW[(G.wave-1)%BOSSW.length][0]+'’';
   G.rows.forEach((row,r)=>{const box=mk('div','row'),line=mk('div','cells');
-    row.forEach((c,i)=>{const b=mk('button','cell'+(cellEmpty(c)?'':' full')+(!cellEmpty(c)&&!cellChar(c)?' half':''));cellFill(b,c);b.type='button';b.dataset.r=r;b.dataset.i=i;
+    row.forEach((c,i)=>{const b=mk('button','cell'+(cur.r===r&&cur.i===i?' cur':'')+(cellEmpty(c)?'':' full')+(!cellEmpty(c)&&!cellChar(c)?' half':''));cellFill(b,c);b.type='button';b.dataset.r=r;b.dataset.i=i;
       b.setAttribute('aria-label',(r+1)+'번 줄 '+(i+1)+'번 칸: '+(cellText(c)||'빈칸'));b.addEventListener('click',()=>place(r,i));line.appendChild(b)});
     const sp=rowSpell(r);let t;
     if(!sp.text&&!sp.half)t='주문 '+(r+1)+': 비어 있음';
@@ -535,23 +535,25 @@ function renderNote(){const rows=$('rows'),tray=$('tray'),u=used();rows.textCont
     box.appendChild(line);const rp=mk('p','res'+(sp.ok?' ok':''),t),wp=sp.ok?wpnArt(sp):null;if(wp){const im=mk('img','');im.src=ART[wp];im.alt='';rp.prepend(im)}box.appendChild(rp);rows.appendChild(box)});
   let any=false;
   for(const j of[...BASIC_C,...BASIC_V])for(let e=1;e<=3;e++){const n=G.stock[j][e-1]-u[j][e-1];if(G.stock[j][e-1]<=0)continue;any=true;
-    const b=mk('button','chip'+(BASIC_V.includes(j)?' vow':'')+(sel&&sel.j===j&&sel.e===e?' sel':''),j+SUP[e-1]);b.type='button';b.disabled=n<=0;b.appendChild(mk('small','',' ×'+n));
-    b.setAttribute('aria-label',j+(e>1?' '+e+'제곱':'')+', 남은 개수 '+n);b.setAttribute('aria-pressed',sel&&sel.j===j&&sel.e===e?'true':'false');
-    b.addEventListener('click',()=>{sel=sel&&sel.j===j&&sel.e===e?null:{j,e};noteSay(sel?j+SUP[e-1]+'을(를) 놓을 칸을 누르세요.':'');renderNote()});
-    b.addEventListener('pointerdown',ev=>{if(b.disabled)return;drag={j,e,x:ev.clientX,y:ev.clientY,on:false,ghost:null}});tray.appendChild(b)}
+    const b=mk('button','chip'+(BASIC_V.includes(j)?' vow':''),j+SUP[e-1]);b.type='button';b.disabled=n<=0;b.appendChild(mk('small','',' ×'+n));
+    b.setAttribute('aria-label',j+(e>1?' '+e+'제곱':'')+', 남은 개수 '+n);
+    b.addEventListener('click',()=>typeJamo(j,e));tray.appendChild(b)}
   if(!any)tray.appendChild(mk('p','empty','아직 자모가 없어요.'))}
-function place(r,i){const cell=G.rows[r][i];
-  if(!sel){if(!cellEmpty(cell)){G.rows[r][i]=newCell();noteSay('칸을 비웠어요.');save();renderNote()}else noteSay('먼저 오른쪽에서 자모를 고르거나 끌어 오세요.');return}
-  const u=used();if(G.stock[sel.j][sel.e-1]-u[sel.j][sel.e-1]<=0){noteSay('남은 '+sel.j+'이(가) 없어요.');sel=null;renderNote();return}
-  const err=addTo(cell,{j:sel.j,e:sel.e});noteSay(err);if(!err){snd('click',true);if(G.stock[sel.j][sel.e-1]-u[sel.j][sel.e-1]-1<=0)sel=null;save()}renderNote()}
-addEventListener('pointermove',ev=>{if(!drag)return;if(!drag.on&&Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)>8){drag.on=true;drag.ghost=mk('div','ghost',drag.j+SUP[drag.e-1]);document.body.appendChild(drag.ghost)}
-  if(drag.on){drag.ghost.style.left=ev.clientX+'px';drag.ghost.style.top=ev.clientY+'px'}});
-function dragEnd(ev,cancel){if(!drag)return;const d=drag;drag=null;if(!d.on)return;d.ghost.remove();if(cancel)return;
-  const t=document.elementFromPoint(ev.clientX,ev.clientY),cell=t&&t.closest?t.closest('.cell'):null;
-  if(cell){sel={j:d.j,e:d.e};place(+cell.dataset.r,+cell.dataset.i);sel=null;renderNote()}}
-addEventListener('pointerup',ev=>dragEnd(ev,false));addEventListener('pointercancel',ev=>dragEnd(ev,true));
-function showNote(){sel=null;hideAll();noteEl.hidden=false;noteSay('자모를 끌어다 칸에 놓으세요. 글자가 든 칸을 누르면 비워집니다.');renderNote();$('go').focus()}
-$('go').addEventListener('click',()=>go(4));
+// 자판처럼 적기: 커서 칸에 넣어 보고, 안 들어가면 다음 칸으로 넘어간다. 받침 뒤에 모음이 오면 받침이 다음 칸의 첫소리로 옮겨 간다.
+let cur={r:0,i:0};
+function typeJamo(j,e){const u=used();if(G.stock[j][e-1]-u[j][e-1]<=0){noteSay('남은 '+j+'이(가) 없어요.');return}
+  const row=G.rows[cur.r],cell=row[cur.i],p={j,e},nx=row[cur.i+1],V=BASIC_V.includes(j);let err=addTo(cell,p);
+  if(err){if(cellEmpty(cell)){noteSay(err);return}
+    if(!nx||!cellEmpty(nx)){noteSay(nx?'다음 칸이 차 있어요. 적을 칸을 눌러 고르세요.':'이 줄은 칸이 다 찼어요.');return}
+    if(V&&cell.j.length){nx.c.push(cell.j.pop());err=addTo(nx,p);if(err){cell.j.push(nx.c.pop());noteSay(err);return}}
+    else{err=addTo(nx,p);if(err){noteSay(err);return}}
+    cur.i++}
+  snd('click',true);noteSay('');save();renderNote()}
+function backJamo(){const row=G.rows[cur.r];let c=row[cur.i];if(cellEmpty(c)&&cur.i>0){cur.i--;c=row[cur.i]}
+  if(cellEmpty(c)){noteSay('지울 글자가 없어요.');return}(c.j.length?c.j:c.v.length?c.v:c.c).pop();save();renderNote()}
+function place(r,i){const c=G.rows[r][i];cur={r,i};if(!cellEmpty(c)){G.rows[r][i]=newCell();noteSay('칸을 비웠어요.');save()}else noteSay((r+1)+'번 줄 '+(i+1)+'번 칸에 적습니다.');renderNote()}
+function showNote(){hideAll();noteEl.hidden=false;cur={r:0,i:0};{const row=G.rows[0];let k=row.length-1;while(k>0&&cellEmpty(row[k]))k--;cur.i=k}noteSay('자모를 누르면 노란 칸에 적힙니다. 다른 칸을 누르면 그 칸부터 적고, 글자가 든 칸을 누르면 비워집니다.');renderNote();$('go').focus()}
+$('go').addEventListener('click',()=>go(4));$('backBtn').addEventListener('click',backJamo);
 $('wipe').addEventListener('click',()=>{if(!confirm('자모와 공책을 모두 지우고 처음부터 할까요?'))return;blank();save();go(0)});
 
 // ───────── 화면: 자모 슬롯 ─────────
@@ -590,22 +592,27 @@ const one=a=>a[Math.floor(Math.random()*a.length)];
 const UNIT_BY={};for(const u of UNITS)UNIT_BY[u.id]=u;
 const RAR=['일반','고급','레어','전설'],RMUL=[1,1.5,2.2,3.5],RFOOD=[20,35,55,90],RCOOL=[1.5,3,5,9];
 const UROLE={
-  '방패':{hp:260,atk:8,rate:0.9,range:18,spd:30},
-  '근접':{hp:120,atk:14,rate:0.7,range:20,spd:42},
-  '원거리':{hp:70,atk:12,rate:1.0,range:110,spd:36,shot:'beam_yellow'},
-  '범위':{hp:70,atk:16,rate:1.6,range:90,spd:32,aoe:30},
-  '방해':{hp:100,atk:8,rate:1.0,range:40,spd:40,slow:2},
-  '지원':{hp:80,atk:0,heal:14,rate:1.5,range:80,spd:34}};
+  '방패':{hp:260,atk:8,rate:0.9,range:18,spd:30,sk:'push'},
+  '근접':{hp:120,atk:14,rate:0.7,range:20,spd:42,sk:'slash'},
+  '원거리':{hp:70,atk:12,rate:1.0,range:110,spd:36,shot:'beam_yellow',sk:'arrow'},
+  '범위':{hp:70,atk:16,rate:1.6,range:90,spd:32,aoe:30,sk:'magic'},
+  '방해':{hp:100,atk:8,rate:1.0,range:40,spd:40,slow:2,sk:'freeze'},
+  '지원':{hp:80,atk:0,heal:14,rate:1.5,range:80,spd:34,sk:'heal'}};
+// 공격 방식: 구실의 기본값을 병사별로 바꾼다. 발동률과 배수는 팔라독 수치 표의 범위(5~30%, 1.2~3배)를 따랐다.
+const SK_BY={saiyuki_songoku:'dash',fantasy_dwarf:'smash',kintarou_sumou:'smash',fantasy_golem:'smash',kyodai_robot:'smash',ninja_syuriken_man:'multi',ninja_fukiya:'multi',ninja_hashiru:'multi',kaizoku_man:'multi',seibu_cowboy_man:'gun',cowboy_woman:'gun',nigaoe_billy_the_kid:'gun'};
+const SK_NAME={slash:'강타 20% (2배)',push:'밀치기 15%',smash:'내려찍기 15% (둘레 넘어뜨림)',arrow:'관통 10% (셋까지)',gun:'관통 10% (셋까지)',multi:'연속 던지기 25% (3배)',dash:'첫 공격 3배',magic:'범위 마법',freeze:'느리게 · 얼림 15%',heal:'치유 · 모두 회복 10%'};
+const EL_BY={honoo_hi_fire:'fire',fire1_red:'fire',wave_nami1:'water',saigai_tatsumaki:'wind',shizensaigai_kaminari:'thunder'},EL_SK={fire:'화상',water:'밀침',wind:'띄움',thunder:'번개 번짐'};
+const skText=u=>{const k=SK_BY[u.id]||UROLE[u.role].sk,el=EL_BY[UNIT_FX[u.id]];return SK_NAME[k]+(k==='magic'&&el?' · '+EL_SK[el]:'')};
 const UNIT_FX={mahoutsukai_fire:'honoo_hi_fire',mahoutsukai_water:'wave_nami1',mahoutsukai_wind:'saigai_tatsumaki',mahoutsukai_thunder:'shizensaigai_kaminari',shinwa_zeus:'shizensaigai_kaminari',lamp_majin:'saigai_tatsumaki',fantasy_witch:'fire1_red'};
 function unitStat(u,lv){const b=UROLE[u.role],m=RMUL[u.r]*(1+0.15*(lv-1));
-  return Object.assign({},b,{hp:Math.round(b.hp*m),atk:Math.round(b.atk*m),heal:b.heal?Math.round(b.heal*m):0,food:RFOOD[u.r],cool:RCOOL[u.r],fx:UNIT_FX[u.id]||'bakuhatsu1'})}
+  return Object.assign({},b,{hp:Math.round(b.hp*m),atk:Math.round(b.atk*m),heal:b.heal?Math.round(b.heal*m):0,food:RFOOD[u.r],cool:RCOOL[u.r],fx:UNIT_FX[u.id]||'bakuhatsu1',sk:SK_BY[u.id]||b.sk,el:EL_BY[UNIT_FX[u.id]]})}
 const EROLE={
   '무리':{hp:90,atk:10,rate:1.0,range:18,spd:26,gold:18},
-  '원거리':{hp:70,atk:10,rate:1.2,range:100,spd:22,gold:25,shot:'beam_pink'},
-  '벽':{hp:400,atk:14,rate:1.2,range:20,spd:16,gold:40},
-  '돌진':{hp:80,atk:16,rate:0.8,range:18,spd:60,gold:25},
-  '특수':{hp:200,atk:12,rate:1.4,range:80,spd:20,gold:50,shot:'beam_blue',slow:2},
-  '보스':{hp:1500,atk:28,rate:1.4,range:30,spd:14,gold:300,aoe:34,fx:'bakuhatsu1'}};
+  '원거리':{hp:70,atk:10,rate:1.2,range:100,spd:22,gold:25,shot:'beam_pink',sk:'arrow'},
+  '벽':{hp:520,atk:0,rate:1.2,range:20,spd:16,gold:40,sk:'wall'},
+  '돌진':{hp:80,atk:16,rate:0.8,range:18,spd:60,gold:25,sk:'bomb'},
+  '특수':{hp:200,atk:12,rate:1.4,range:80,spd:20,gold:50,shot:'beam_blue',slow:2,sk:'ghost'},
+  '보스':{hp:1500,atk:28,rate:1.4,range:30,spd:14,gold:300,aoe:34,fx:'bakuhatsu1',sk:'boss'}};
 function enemyStat(e,wave){const b=EROLE[e.role],k=wave-1;return Object.assign({},b,{hp:Math.round(b.hp*(1+0.12*k)),atk:Math.round(b.atk*(1+0.08*k))})}
 // 웨이브가 오를수록 새 역할과 새 얼굴이 섞인다. 3의 배수 웨이브에는 보스가 한 번 나온다.
 function pickEnemy(wave,spawned){if(wave%3===0&&spawned===9){const b=ENEMIES.filter(e=>e.role==='보스');return b[(wave/3-1)%b.length]}
@@ -650,7 +657,7 @@ const GFX=[{sp:['kirakira1']},{ring:'mahoujin3',sp:['kirakira1','kirakira3']},{r
 const SPOS=[[-11,-9],[11,7],[10,-11],[-12,8]];
 function showCard(u,rar,isNew){const box=$('ugot'),f=GFX[rar],fx=(n,cls)=>{const im=mk('img','fxl '+cls);im.src=ART[n];im.alt='';return im};box.textContent='';box.className='gacha r'+rar+(rar>=2?' wait':'');
   if(f.ray)box.appendChild(fx('syuchusen1','ray'));if(f.ring)box.appendChild(fx(f.ring,'ring'));
-  const card=mk('div','gcard'),inn=mk('div','gin'),front=mk('div','gfront');inn.appendChild(mk('div','gback','?'));front.appendChild(mk('strong','',u.n));front.appendChild(portrait(u,3));front.appendChild(mk('span','',RAR[u.r]+' · '+u.role));front.appendChild(mk('em','',isNew?'새 병사!':'단계 '+G.units[u.id]+'로 올랐어요'));inn.appendChild(front);card.appendChild(inn);box.appendChild(card);
+  const card=mk('div','gcard'),inn=mk('div','gin'),front=mk('div','gfront');inn.appendChild(mk('div','gback','?'));front.appendChild(mk('strong','',u.n));front.appendChild(portrait(u,3));front.appendChild(mk('span','',RAR[u.r]+' · '+u.role));front.appendChild(mk('span','',skText(u)));front.appendChild(mk('em','',isNew?'새 병사!':'단계 '+G.units[u.id]+'로 올랐어요'));inn.appendChild(front);card.appendChild(inn);box.appendChild(card);
   f.sp.forEach((n,i)=>{const im=fx(n,'sp');im.style.translate=SPOS[i][0]+'cqw '+SPOS[i][1]+'cqw';im.style.animationDelay=i*0.3+'s';box.appendChild(im)});
   if(f.star)box.appendChild(fx('mark_star_gobousei','star'));
   if(f.orbit){const o=mk('div','orbit');for(let i=0;i<f.orbit;i++){const im=fx('kirakira1','');im.style.cssText='opacity:1;width:5cqw;height:5cqw;margin:-2.5cqw;translate:'+(15*Math.cos(i*6.283/f.orbit)).toFixed(1)+'cqw '+(15*Math.sin(i*6.283/f.orbit)).toFixed(1)+'cqw';o.appendChild(im)}box.appendChild(o)}
@@ -689,7 +696,7 @@ $('shopDone').addEventListener('click',()=>{G.shopOpen=false;save();go(3)});
 // ───────── 화면: 출전 병사 고르기 ─────────
 function renderDeck(){const L=$('ulist');L.textContent='';const ids=Object.keys(G.units).sort((a,b)=>UNIT_BY[b].r-UNIT_BY[a].r||UNITS.indexOf(UNIT_BY[a])-UNITS.indexOf(UNIT_BY[b]));
   for(const id of ids){const u=UNIT_BY[id],lv=G.units[id],s=unitStat(u,lv),on=G.deck.includes(id),b=mk('button','ucard r'+u.r+(on?' on':''));b.type='button';
-    b.appendChild(portrait(u,2));const t=mk('div','');t.appendChild(mk('strong','',u.n+(lv>1?' +'+(lv-1):'')));t.appendChild(mk('span','',RAR[u.r]+' · '+u.role));t.appendChild(mk('span','','음식 '+s.food+' · 체력 '+s.hp+(s.heal?' · 치유 '+s.heal:' · 공격 '+s.atk)));b.appendChild(t);
+    b.appendChild(portrait(u,2));const t=mk('div','');t.appendChild(mk('strong','',u.n+(lv>1?' +'+(lv-1):'')));t.appendChild(mk('span','',RAR[u.r]+' · '+u.role));t.appendChild(mk('span','','기술: '+skText(u)));t.appendChild(mk('span','','음식 '+s.food+' · 체력 '+s.hp+(s.heal?' · 치유 '+s.heal:' · 공격 '+s.atk)));b.appendChild(t);
     b.setAttribute('aria-pressed',on?'true':'false');b.addEventListener('click',()=>{const k=G.deck.indexOf(id);
       if(k>=0){if(G.deck.length<=1){$('deckMsg').textContent='한 명은 있어야 해요.';return}G.deck.splice(k,1)}else{if(G.deck.length>=DECK_MAX){$('deckMsg').textContent='다섯까지만 데려갈 수 있어요.';return}G.deck.push(id)}
       $('deckMsg').textContent='';save();renderDeck()});L.appendChild(b)}
@@ -700,7 +707,7 @@ function showDeck(){hideAll();deckEl.hidden=false;$('deckMsg').textContent='데�
 $('deckBack').addEventListener('click',()=>go(3));$('deckGo').addEventListener('click',()=>{hideAll();newWave();start()});
 
 const keys={l:false,r:false};
-function unit(side,d,x,def){return{side,x,def:def||null,h:def?def.h:52,hp:d.hp,max:d.hp,atk:d.atk,rate:d.rate,range:d.range,spd:d.spd,shot:d.shot,aoe:d.aoe,slow:d.slow,heal:d.heal,fx:d.fx,gold:d.gold||0,cd:0,hitT:-9,atkT:-9,slowT:-9,kb:0,bob:Math.random()*6}}
+function unit(side,d,x,def){return{side,x,def:def||null,h:def?def.h:52,hp:d.hp,max:d.hp,atk:d.atk,rate:d.rate,range:d.range,spd:d.spd,shot:d.shot,aoe:d.aoe,slow:d.slow,heal:d.heal,fx:d.fx,gold:d.gold||0,sk:d.sk,el:d.el,first:true,stunT:-9,burn:null,cd:0,hitT:-9,atkT:-9,slowT:-9,kb:0,bob:Math.random()*6}}
 function newWave(){fxClear();sfx.length=0;now=0;const k=G.wave-1,bh=Math.round(DB.stage.baseHp*(1+0.2*k)),hd=Object.assign({},DB.hero,{hp:Math.round(DB.hero.hp*(1+0.12*k)),atk:Math.round(DB.hero.atk*(1+0.1*k))});
   st={mode:'ready',hero:unit('a',hd,60),foodMax:DB.food.max+10*k,foodRate:DB.food.perSec+0.5*k,sol:[],ene:[],base:{hp:bh,max:bh,hitT:-9,word:BOSSW[k%BOSSW.length]},fast:1+0.06*k,
     deck:G.deck.map(id=>({u:UNIT_BY[id],s:unitStat(UNIT_BY[id],G.units[id]||1),cool:0})),
@@ -736,6 +743,11 @@ function callSoldier(i){if(!canCall(i))return;const d=st.deck[i];
   st.food-=d.s.food;d.cool=d.s.cool;st.sol.push(unit('a',d.s,16,d.u));snd('click',true);
   playFx('summon',16,FLOOR+3,2,0,true);ui()}
 
+// ───────── 병사·적의 기술: 기절(넘어뜨림·얼림), 밀쳐 내기, 화상 ─────────
+const DOT={dot:1},isBoss=u=>!!(u&&u.def&&u.def.role==='보스');
+function stun(t,sec,ice){if(!t||t===st.base||isBoss(t)||t.hp<=0)return;t.stunT=Math.max(t.stunT,now+sec);if(ice){t.slowT=Math.max(t.slowT,now+sec);still('snow_crystal1',t.x,FLOOR-t.h-8,1.5,0.6,'rise')}}
+function push(t,d){if(!t||t===st.base||isBoss(t)||t.hp<=0)return;if(t.side==='e')t.x=Math.min(BASE_L-6,t.x+d);else t.x=Math.max(t===st.hero?HERO_MIN:16,t.x-d);t.kb=10;t.hitT=now}
+function shootFx(a,tx,name,delay){if(ART[name]&&sfx.length<SFX_MAX)sfx.push({proj:name,x1:a.x+(a.side==='a'?8:-8),x2:tx,t0:now+(delay||0),dur:0.14,y0:FLOOR-(a.h||30)*0.55})}
 function nearest(list,x,range,front){let best=null,bd=1e9;for(const u of list){if(u.hp<=0)continue;const dx=(u.x-x)*front;if(dx<-12||dx>range)continue;const d=Math.abs(u.x-x);if(d<bd){bd=d;best=u}}return best}
 function hurt(t,dmg,by){if(t===st.base){t.hp-=dmg;t.hitT=now;if(JU&&now-dustT>0.25){dustT=now;still('smoke_white1',BASE_L+rnd(4,30),FLOOR-rnd(20,90),1,0.3,'rise')}if(t.hp<=0){t.hp=0;end(true)}return}
   if(t.hp<=0)return;t.hp-=dmg;t.hitT=now;t.kb=by===st.hero?6:by?2.5:8;
@@ -744,11 +756,28 @@ function hurt(t,dmg,by){if(t===st.base){t.hp-=dmg;t.hitT=now;if(JU&&now-dustT>0.
   else if(t.hp<=0){if(JU)st.dead.push({def:t.def,x:t.x,ally:t.side==='a',t0:now,big:by===st.hero||!by});if(t.side==='e')killed(t);else smoke(t.x,t.h)}}
 function strike(a,t,isHero){a.cd=a.rate;a.atkT=now;const base=t===st.base,tx=base?BASE_L+4:t.x;
   if(isHero){playFx('slash',tx-6,FLOOR-(base?34:24),3);playFx('hit',tx,FLOOR-(base?30:18),3,0.04);pop(String(a.atk),tx+rnd(-4,4),FLOOR-(base?96:46),'#fff',12,now);snd('swing',master);hitSound();hitstop(50);shake(1.5,now,0.08);hurt(t,a.atk,a);return}
-  if(a.shot)beam(a,tx,a.shot);
-  if(a.aoe){still(a.fx||'bakuhatsu1',tx,FLOOR+2,1,0.45,'pop',true);
-    for(const o of a.side==='a'?st.ene:[...st.sol,st.hero]){if(o.hp>0&&Math.abs(o.x-tx)<=a.aoe)hurt(o,a.atk,a);if(st.mode!=='play')return}
-    if(a.side==='a'&&tx>=BASE_L-a.aoe)hurt(st.base,a.atk,a);return}
-  playFx('hit',t===st.hero?tx+8:tx,base?FLOOR-rnd(10,40):FLOOR-(t===st.hero?26:Math.min(20,t.h*0.5)),JU?1.6:1);hitSound();hurt(t,a.atk,a)}
+  const foes=a.side==='a'?st.ene:[...st.sol,st.hero],roll=p=>Math.random()<p,say=w=>pop(w,a.x,FLOOR-a.h-12,'#ffd24a',9,now),sk=a.sk,fwd=a.side==='a'?1:-1;let dmg=a.atk;
+  // 자폭: 달려와서 둘레를 터뜨리고 사라진다
+  if(sk==='bomb'){still('bakuhatsu2',a.x,FLOOR-16,2,0.4,'pop');shake(2,now,0.12);snd('fire');for(const o of foes){if(o.hp>0&&Math.abs(o.x-a.x)<=34)hurt(o,a.atk*2,a);if(st.mode!=='play')return}a.hp=0;return}
+  if(sk==='dash'&&a.first){dmg*=3;say('돌진!');if(roll(0.2))stun(t,1)}else if(sk==='slash'&&roll(0.2)){dmg*=2;say('강타!')}
+  a.first=false;
+  if(a.shot){if(sk==='arrow'||sk==='multi')shootFx(a,tx,sk==='multi'?'w18i':'w21i');else beam(a,tx,a.shot);
+    if((sk==='arrow'||sk==='gun')&&!base&&roll(0.1)){say('관통!');let n=0;for(const o of foes){if(n>=2)break;if(o!==t&&o.hp>0&&(o.x-a.x)*fwd>0&&Math.abs(o.x-a.x)<=a.range+40){n++;hurt(o,dmg,a)}if(st.mode!=='play')return}}
+    if(sk==='multi'&&roll(0.25)){say('연속!');dmg*=3;shootFx(a,tx,'w18i',0.07);shootFx(a,tx,'w18i',0.14)}}
+  if(a.aoe){still(a.fx||'bakuhatsu1',tx,FLOOR+2,1,0.45,'pop',true);const hit=[];
+    for(const o of foes){if(o.hp>0&&Math.abs(o.x-tx)<=a.aoe){hurt(o,dmg,a);hit.push(o)}if(st.mode!=='play')return}
+    if(a.side==='a'&&tx>=BASE_L-a.aoe){hurt(st.base,dmg,a);if(st.mode!=='play')return}
+    // 속성: 불은 화상, 물은 밀침, 바람은 띄움, 번개는 가까운 셋에게 번짐
+    for(const o of hit){if(o.hp<=0)continue;if(a.el==='fire')o.burn={n:3,next:now+1,dmg:Math.max(1,Math.round(a.atk*0.3))};else if(a.el==='water')push(o,18);else if(a.el==='wind'){push(o,26);stun(o,0.6)}}
+    if(a.el==='thunder'){let n=0;for(const o of foes){if(n>=3)break;if(o.hp>0&&!hit.includes(o)&&Math.abs(o.x-tx)<=90){n++;still('shizensaigai_kaminari',o.x,FLOOR+2,1,0.3,'pop',true);hurt(o,dmg,a)}if(st.mode!=='play')return}}
+    if(sk==='boss'&&roll(0.3)){pop('밀쳐 내기!',a.x,FLOOR-a.h-12,'#ff7d6b',11,now);shake(3,now,0.2);for(const o of hit)push(o,40)}
+    return}
+  playFx('hit',t===st.hero?tx+8:tx,base?FLOOR-rnd(10,40):FLOOR-(t===st.hero?26:Math.min(20,t.h*0.5)),JU?1.6:1);hitSound();
+  if(!base){
+    if(sk==='smash'&&roll(0.15)){say('내려찍기!');still('bakuhatsu1',tx,FLOOR+2,1.2,0.35,'pop',true);shake(2,now,0.1);for(const o of foes){if(o.hp>0&&Math.abs(o.x-tx)<=34){if(o!==t)hurt(o,dmg,a);stun(o,1)}if(st.mode!=='play')return}}
+    if(sk==='push'&&roll(0.15)){say('밀치기!');push(t,30)}
+    if(sk==='freeze'&&roll(0.15)){say('얼림!');stun(t,2,true)}}
+  hurt(t,dmg,a)}
 function killed(t){st.gold+=t.gold;st.kills++;pop('+'+t.gold,t.x,FLOOR-t.h-6,'#ffd24a',11,now);if(t.def&&t.def.role==='보스'){playFx('boom',t.x,FLOOR-24,5);playFx('boom',t.x-14,FLOOR-40,3,0.12);shake(5,now,0.35);hitstop(160);slowmo(0.5)}else{smoke(t.x,t.h);shake(1,now,0.06)}}
 // 낱말 주문: 앞쪽 가장 가까운 적(없으면 본진)에 떨어지고, 둘레의 적도 함께 맞는다
 function cast(i){const sp=st.spells[i],h=st.hero,M=DB.mana;if(st.mode!=='play'||!sp||st.mana<sp.cost||st.scool>0)return;
@@ -767,6 +796,7 @@ function update(dt){const h=st.hero,sg=DB.stage;
   st.food=Math.min(st.foodMax,st.food+st.foodRate*dt);st.mana=Math.min(DB.mana.max,st.mana+DB.mana.perSec*dt);
   for(const d of st.deck)if(d.cool>0)d.cool-=dt;if(st.scool>0)st.scool-=dt;
   for(let i=st.q.length-1;i>=0;i--)if(now>=st.q[i].t){spellHit(st.q.splice(i,1)[0]);if(st.mode!=='play')return}
+  for(const u of[...st.ene,...st.sol,h])if(u.burn&&u.hp>0&&now>=u.burn.next){const b=u.burn;b.next=now+1;if(--b.n<=0)u.burn=null;still('fire1_red',u.x,FLOOR-u.h*0.5,0.8,0.3,'rise');hurt(u,b.dmg,DOT);if(st.mode!=='play')return}
   // 적 등장: 처음엔 드문드문, 일정 수가 나온 뒤부터 몰려온다
   st.nextSpawn-=dt;
   if(st.nextSpawn<=0&&st.ene.length<sg.maxAlive){{const ed=pickEnemy(G.wave,st.spawned);st.ene.push(unit('e',enemyStat(ed,G.wave),BASE_L-6,ed));if(ed.role==='보스'){still('syuchusen1',BASE_L-10,FLOOR-50,5,0.8,'pop');still('mark_manpu15_shock',BASE_L-10,FLOOR-ed.h-16,2,0.8,'rise');pop('보스 등장!',BASE_L-40,FLOOR-110,'#ff7d6b',16,now);shake(3,now,0.3);snd('lose')}}st.spawned++;
@@ -776,16 +806,17 @@ function update(dt){const h=st.hero,sg=DB.stage;
   h.cd-=dt;if(h.cd<=0){const t=nearest(st.ene,h.x,h.range,1)||(BASE_L-h.x<=h.range?st.base:null);if(t)strike(h,t,true)}
   if(st.mode!=='play')return;
   // 병사: 앞의 적을 치고, 없으면 전진, 본진에 닿으면 본진을 친다. 지원 병사는 다친 아군을 고친다.
-  for(const s of st.sol){if(s.hp<=0)continue;s.cd-=dt;s.mv=false;const t=nearest(st.ene,s.x,s.range,1),sp=s.spd*(s.slowT>now?0.5:1);
+  for(const s of st.sol){if(s.hp<=0)continue;s.cd-=dt;s.mv=false;if(s.stunT>now)continue;const t=nearest(st.ene,s.x,s.range,1),sp=s.spd*(s.slowT>now?0.5:1);
     if(s.heal){if(s.cd<=0){let w=null,wr=1;for(const o of[h,...st.sol]){const r=o.hp/o.max;if(o.hp>0&&r<wr&&Math.abs(o.x-s.x)<=s.range){w=o;wr=r}}
-        if(w){s.cd=s.rate;s.atkT=now;w.hp=Math.min(w.max,w.hp+s.heal);still('kirakira1',w.x,FLOOR-w.h*0.6,1,0.5,'rise');pop('+'+s.heal,w.x,FLOOR-w.h-2,'#9be7a0',8,now)}}
+        if(w){s.cd=s.rate;s.atkT=now;w.hp=Math.min(w.max,w.hp+s.heal);still('kirakira1',w.x,FLOOR-w.h*0.6,1,0.5,'rise');pop('+'+s.heal,w.x,FLOOR-w.h-2,'#9be7a0',8,now);
+          if(Math.random()<0.1){pop('모두 회복!',s.x,FLOOR-s.h-12,'#9be7a0',9,now);for(const o of[h,...st.sol])if(o!==w&&o.hp>0&&Math.abs(o.x-s.x)<=s.range){o.hp=Math.min(o.max,o.hp+s.heal);still('kirakira1',o.x,FLOOR-o.h*0.6,1,0.5,'rise')}}}}
       if(!t&&BASE_L-s.x>s.range){s.x+=sp*dt;s.mv=true}}
     else if(t){if(s.cd<=0)strike(s,t,false)}else if(BASE_L-s.x<=s.range){if(s.cd<=0)strike(s,st.base,false)}else{s.x+=sp*dt;s.mv=true}
     if(st.mode!=='play')return}
   // 적: 가까운 아군(병사·감자)을 치고, 없으면 감자 쪽으로 걸어온다
-  for(const e of st.ene){if(e.hp<=0)continue;e.cd-=dt;e.mv=false;
-    let t=nearest(st.sol,e.x,e.range,-1);if(!t&&Math.abs(h.x-e.x)<=e.range+10)t=h;
-    if(t){if(e.cd<=0)strike(e,t,false)}else{e.x+=(h.x<e.x?-1:1)*e.spd*(e.slowT>now?0.5:1)*dt;e.mv=true}
+  for(const e of st.ene){if(e.hp<=0)continue;e.cd-=dt;e.mv=false;if(e.stunT>now)continue;
+    let t=e.sk==='ghost'?null:nearest(st.sol,e.x,e.range,-1);if(!t&&Math.abs(h.x-e.x)<=e.range+10)t=h;
+    if(t){if(e.atk>0&&e.cd<=0)strike(e,t,false)}else{e.x+=(h.x<e.x?-1:1)*e.spd*(e.slowT>now?0.5:1)*dt;e.mv=true}
     if(st.mode!=='play')return}
   st.sol=st.sol.filter(u=>u.hp>0);st.ene=st.ene.filter(u=>u.hp>0)}
 
@@ -823,6 +854,7 @@ function drawUnit(u,ally){const kb=kbOf(u,ally),x=(u.x+kb)|0,d=u.def,play=st.mod
     g.drawImage(flashOf('u_'+d.id,u,ally),Math.round(-d.w/2+dx),-d.h+dy,d.w,d.h)}
   else{g.fillStyle='#1b1826';g.fillRect(-9,-18,18,18);g.fillStyle=ally?'#d9a05b':'#e7dfd0';g.fillRect(-8,-17,16,16)}
   g.restore();
+  if(u.stunT>now&&u.slowT<=now&&ok('mark_star_gobousei')){const w=Math.sin(now*10)*3;g.drawImage(IMG.mark_star_gobousei,x-5+w,FLOOR-u.h-13,10,10)}
   if(u.slowT>now&&ok('snow_crystal1'))g.drawImage(IMG.snow_crystal1,x-5,FLOOR-u.h-12,10,10);
   if(u.hp<u.max)bar(x-9,FLOOR-u.h-5,18,2,u.hp/u.max,ally?'#7fd66b':'#e0503a')}
 function drawHero(){const h=st.hero,x=(h.x+(h.hp>0?kbOf(h,true):0))|0,n=h.hp<=0?'hero_down':now-h.atkT<0.16?'hero_attack':now-h.hitT<0.12?'hero_hit':h.mv&&st.mode==='play'?'hero_walk'+(Math.floor(now*8)%4+1):'hero_idle',sz=64;
